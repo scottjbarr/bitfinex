@@ -11,6 +11,9 @@ import (
 var (
 	// ErrEmptyBody is returned when an empty body is encountered during parsing.
 	ErrEmptyBody = errors.New("Empty body")
+
+	// ErrBadTicker is returned when ticker data doesn't meet the expected format.
+	ErrBadTicker = errors.New("Unexpected ticker format")
 )
 
 // Ticker represents a payload for a ticker for a trading pair.
@@ -76,6 +79,10 @@ func ParseTickers(body []byte) ([]Ticker, error) {
 // ParseTicker parses a single Ticker.
 func ParseTicker(b []byte) (*Ticker, error) {
 	parts := strings.Split(string(b), ",")
+
+	if len(parts) < 11 {
+		return nil, fmt.Errorf("Unexpected ticker format : %s", b)
+	}
 
 	bid, err := parseFloat32(parts[1])
 	if err != nil {
